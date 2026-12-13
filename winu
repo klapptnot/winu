@@ -18,6 +18,8 @@ WINU_COLOR_PALLETE[onSurface]="{{colors.on_surface.default.hex}}"
 WINU_COLOR_PALLETE[surfaceVariant]="{{colors.surface_variant.default.hex}}"
 WINU_COLOR_PALLETE[onSurfaceVariant]="{{colors.on_surface_variant.default.hex}}"
 WINU_COLOR_PALLETE[outline]="{{colors.outline.default.hex}}"
+WINU_COLOR_PALLETE[textOnDark]="{{colors.primary.dark.hex}}"
+WINU_COLOR_PALLETE[textOnLight]="{{colors.primary.light.hex}}"
 '
 declare -g WINU_COMPOSITOR_HEAD='#!/usr/bin/bash
 
@@ -57,7 +59,8 @@ QtObject {
     "primary_container": "{color:primaryContainer}",
     "surface": "{color:surface}",
     "on_surface": "{color:onSurface}",
-    "outline": "{color:outline}"
+    "outline": "{color:outline}",
+    "text": "{color:text}"
   }
 }
 '
@@ -98,6 +101,9 @@ declare -ig __not_like_inochi_sos_whatsoever=0
 function inochi-sos {
   __not_like_inochi_sos_whatsoever=1
   "${@}"
+  local _ec="${?}"
+  __not_like_inochi_sos_whatsoever=0
+  return "${_ec}"
 }
 
 function become-suicidal-ahh {
@@ -109,19 +115,34 @@ function become-suicidal-ahh {
     __not_like_inochi_sos_whatsoever=0
     return
   fi
+  local src="${BASH_SOURCE[1]}" line="${BASH_LINENO[0]}" content=''
+  if [[ -f "${src}" && "${line}" =~ ^[0-9]+$ ]] && ((line > 0)); then
+    local -a _lines=()
+    mapfile -t -n "${line}" _lines < "${src}"
+    content="${_lines[line-1]}"
+  fi
+  ((${#content} > 86)) && content="${content:0:86}..."
+
   local msg=$((SRANDOM % messages_len))
-  die "${messages[msg]} ... [${__status}] non-zero return in ${FUNCNAME[2]:-main}, at ${BASH_SOURCE[1]}:${BASH_LINENO}"
+  printf "${CLR_RED}%s${CLR_RST}\n" \
+    "Non-zero exit code [${__status}] in ${FUNCNAME[2]:-main} at ${src}:${line}" >&2
+  printf "${CLR_DIM}%b${CLR_RST}\n" \
+    " ${line}| ${content}" \
+    "${CLR_GRN}hint:${CLR_RST} ${messages[msg]}" >&2
+  exec false
 }
 
 if [[ -t 1 ]]; then
   readonly CLR_RED='\x1b[31m'
   readonly CLR_YEL='\x1b[33m'
   readonly CLR_GRN='\x1b[32m'
+  readonly CLR_DIM='\x1b[2m'
   readonly CLR_RST='\x1b[0m'
 else
   readonly CLR_RED='ERROR: '
   readonly CLR_YEL='WARNING: '
   readonly CLR_GRN=''
+  readonly CLR_DIM=''
   readonly CLR_RST=''
 fi
 
@@ -218,9 +239,12 @@ function is-valid-font {
       '  - Install "fontconfig" on your system.' \
       '  - Set `.fonts.trust_blindly` to `true` to skip validation.'
   }
+  local needle
+  needle="$(printf '%s' "${1:?search query required}" | sed 's/[][\\.^$*+?(){}|]/\\&/g')"
+  local -a sys_fonts
   mapfile -t sys_fonts < <(
     fc-list \
-      | grep -ioE ": [^:]*${1:?search query required}[^:]*:" \
+      | grep -ioE ": [^:]*${needle}[^:]*:" \
       | sed -E 's/(^: |:)//g' \
       | tr ',' '\n' \
       | sort -u
@@ -369,6 +393,24 @@ function dispatch::colors {
       source <(matugen-wrapper color hex "${mtu[fallback]:-#ff4fa3}")
     fi
 
+    if is-command magick; then
+      local luma
+      # [0] takes only the first frame of gifs
+      # bottom quarter is where the text is assumed to sit
+      luma="$(
+        magick "${color_source_image}[0]" -gravity South \
+          -crop '100%x25%+0+0' +repage \
+          -colorspace gray -format '%[fx:int(mean*100)]' info:)"
+
+      if ((${luma:-0} > 55)); then
+        WINU_COLOR_PALLETE[text]="${WINU_COLOR_PALLETE[textOnLight]}"
+      else
+        WINU_COLOR_PALLETE[text]="${WINU_COLOR_PALLETE[textOnDark]}"
+      fi
+    else
+      warn "Luminance-aware text skipped (missing magick)"
+    fi
+
     rm -fr "${WINU_TMP_IMAGE}"
   else
     ${mtu_enabled} && warn "Material You palette skipped (missing matugen)"
@@ -395,6 +437,10 @@ function dispatch::colors {
     WINU_COLOR_PALLETE[outline]="${c[outline]:-#918f9a}"
   fi
   unset WINU_COLOR_PALLETE[missing]
+
+  # static palette, or no magick: text follows onSurface
+  [[ -n "${WINU_COLOR_PALLETE[text]}" ]] || WINU_COLOR_PALLETE[text]="${WINU_COLOR_PALLETE[primary]}"
+  unset 'WINU_COLOR_PALLETE[textOnDark]' 'WINU_COLOR_PALLETE[textOnLight]'
 
   for col in "${!WINU_COLOR_PALLETE[@]}"; do
     fill-template "color:${col}" "${WINU_COLOR_PALLETE["${col}"]}"
@@ -432,6 +478,7 @@ function dispatch::background {
     _bgs+=("    \"${WINU_THEME_ROOT}/assets/${bg}\",")
   done
 
+  local __bgs=''
   IFS=$'\n' __bgs="${_bgs[*]}"
   IFS=$' \t\n'
   WINU_CONFIG_TEMPLATE="${WINU_CONFIG_TEMPLATE/\{bg_list\}/"${__bgs}"}"

@@ -82,7 +82,7 @@ Item {
 
         Text {
           text: "Password"
-          color: conf.color.on_surface
+          color: passwordInput.activeFocus ? conf.color.on_surface : conf.color.text
           font: passwordInput.font
           visible: !passwordInput.text
           anchors.fill: parent
@@ -108,7 +108,7 @@ Item {
           text: "\ue890"
           font.pixelSize: 16
           font.family: conf.font.segoe_ui
-          color: eyeButton.hovered ? conf.color.primary : conf.color.on_background
+          color: eyeButton.hovered ? conf.color.primary : conf.color.text
           horizontalAlignment: Text.AlignHCenter
           verticalAlignment: Text.AlignVCenter
         }

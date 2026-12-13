@@ -30,7 +30,7 @@ Item {
       font.pixelSize: 108
       font.weight: Font.Normal
       font.family: conf.font.primary
-      color: conf.color.primary
+      color: conf.color.text
     }
 
     Text {
@@ -39,7 +39,7 @@ Item {
       font.pixelSize: 24
       font.weight: Font.DemiBold
       font.family: conf.font.primary
-      color: conf.color.primary
+      color: conf.color.text
     }
   }
 }

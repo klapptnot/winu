@@ -4,7 +4,7 @@ Item {
   id: spinner
 
   property bool hideOnComplete: true
-  property var onAnimationFinished: null
+  signal animationFinished()
   property string text
   property bool active: false
 
@@ -62,7 +62,6 @@ Item {
   Column {
     id: contentColumn
     anchors.centerIn: parent
-    anchors.topMargin: 40
     spacing: 24
 
     Text {
@@ -78,7 +77,7 @@ Item {
       font.family: conf.font.primary
       font.pixelSize: 24
       font.weight: Font.Light
-      color: conf.color.on_background
+      color: conf.color.text
       anchors.horizontalCenter: parent.horizontalCenter
     }
   }
@@ -94,9 +93,7 @@ Item {
         spinner.active = false;
         frameTimer.stop();
       }
-      if (typeof spinner.onAnimationFinished === "function") {
-        spinner.onAnimationFinished();
-      }
+      spinner.animationFinished();
     }
   }
 }

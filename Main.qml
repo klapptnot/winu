@@ -71,7 +71,7 @@ Rectangle {
   ]
 
   Timer {
-    id: inactivityTimer
+    id: inactivityTimerId
     interval: conf.inactivityTimeout
     running: root.state === "login"
     repeat: false
@@ -122,7 +122,7 @@ Rectangle {
     anchors.fill: parent
     visible: opacity > 0
     blurSource: background.source
-    inactivityTimer: inactivityTimer
+    inactivityTimer: inactivityTimerId
   }
 
   ClockScreen {

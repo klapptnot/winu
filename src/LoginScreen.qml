@@ -143,7 +143,7 @@ Item {
       font.pixelSize: 26
       font.weight: Font.Bold
       font.family: conf.font.primary
-      color: conf.color.on_background
+      color: conf.color.text
     }
 
     InputPassword {
@@ -263,7 +263,7 @@ Item {
 
         Text {
           text: model.realName || model.name
-          color: conf.color.on_background
+          color: conf.color.text
           font.family: conf.font.primary
           anchors.verticalCenter: parent.verticalCenter
           font.pixelSize: 13

@@ -10,6 +10,15 @@ Rectangle {
     property int delay: 500
     property int pad: size / 2.5
     property bool active: true
+    property int maxWidth: Screen.width - 16
+
+    onActiveChanged: {
+        if (!active) {
+            showTimer.stop()
+            tooltipBox.visible = false
+            tooltipBox.opacity = 0
+        }
+    }
 
     visible: false
     opacity: 0
@@ -18,16 +27,20 @@ Rectangle {
     color: conf.color.surface
     // border.color: conf.color.outline
     anchors.bottomMargin: 8
-    anchors.horizontalCenter: parent.horizontalCenter
     anchors.bottom: parent.top
 
-    implicitWidth: tooltipText.implicitWidth + pad * 2
+    implicitWidth: Math.min(tooltipText.implicitWidth + pad * 2, maxWidth)
     implicitHeight: tooltipText.implicitHeight + pad * 2
 
-    x: Math.max(0, Math.min(
-        target.x + target.width / 2 - width / 2,
-        Screen.width - width
-    ))
+    function place() {
+        var margin = 8;
+        var parentX = parent ? parent.mapToItem(null, 0, 0).x : 0;
+        var targetX = target ? target.mapToItem(null, 0, 0).x : parentX;
+        var targetW = target ? target.width : (parent ? parent.width : 0);
+        var centered = targetX + targetW / 2 - width / 2;
+        var clamped = Math.max(margin, Math.min(centered, Screen.width - width - margin));
+        x = clamped - parentX;
+    }
 
     Behavior on opacity {
         NumberAnimation { duration: 120 }
@@ -36,11 +49,13 @@ Rectangle {
     Text {
         id: tooltipText
         anchors.centerIn: parent
+        width: Math.min(implicitWidth, tooltipBox.maxWidth - tooltipBox.pad * 2)
+        wrapMode: Text.WordWrap
         text: tooltipBox.text
         color: conf.color.on_background
         font.family: conf.font.primary
         font.weight: Font.DemiBold
-        font.pixelSize: size
+        font.pixelSize: tooltipBox.size
     }
 
     Timer {
@@ -48,6 +63,7 @@ Rectangle {
         interval: tooltipBox.delay
         repeat: false
         onTriggered: {
+            tooltipBox.place()
             tooltipBox.visible = true
             tooltipBox.opacity = 1
         }

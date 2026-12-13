@@ -93,7 +93,6 @@ Rectangle {
       if (menuItem.callback) {
         menuItem.callback();
       }
-      // menuItem.parent.parent.visible = false;
     }
   }
 }

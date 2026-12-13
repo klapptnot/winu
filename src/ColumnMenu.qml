@@ -12,8 +12,8 @@ Rectangle {
   width: 160
   height: menuColumn.implicitHeight + 16
 
-  visible: false
-  opacity: visible ? 1 : 0
+  visible: opacity > 0
+  opacity: 0
 
   x: -110
   y: target ? target.y - height - 8 : 0
@@ -32,6 +32,6 @@ Rectangle {
   TapHandler {
     target: null
     gesturePolicy: TapHandler.ReleaseWithinBounds
-    onTapped: menuContainer.visible = false
+    onTapped: menuContainer.opacity = 0
   }
 }

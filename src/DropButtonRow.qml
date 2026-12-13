@@ -38,6 +38,7 @@ Item {
         hoverEnabled: true
         text: modelData.text
         anchors.verticalCenter: parent.verticalCenter
+        z: btnHover.hovered ? 1 : 0
 
         property bool menuVisible: false
         onClicked: {
@@ -46,7 +47,7 @@ Item {
         }
 
         onMenuVisibleChanged: {
-          dropMenu.visible = menuVisible;
+          dropMenu.opacity = menuVisible ? 1 : 0;
         }
 
         HoverHandler { id: btnHover }
@@ -59,7 +60,7 @@ Item {
 
         contentItem: Text {
           text: btn.text
-          color: btnHover.hovered ? conf.color.primary : conf.color.on_surface
+          color: btnHover.hovered ? conf.color.primary : conf.color.text
           font.family: conf.font.segoe_ui
           font.pixelSize: 18
           horizontalAlignment: Text.AlignHCenter

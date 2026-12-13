@@ -22,7 +22,7 @@ Item {
   }
 
   function getFirstVideoIndex() {
-    for (var i = 0; i < root.gallery.length; i++) {
+    for (let i = 0; i < root.gallery.length; i++) {
       if (isVideo(root.gallery[i])) {
         return i;
       }
@@ -42,7 +42,7 @@ Item {
         root.currentIndex = nextIdx;
 
         if (bgLoader.sourceComponent === imageComponent) {
-          var container = bgLoader.item;
+          let container = bgLoader.item;
           if (root.carousel && container.stageImg) {
             container.stageImg.source = root.currentAsset;
           } else if (container.bgImg) {
@@ -59,7 +59,7 @@ Item {
     if (!root.gallery || root.gallery.length === 0) return;
 
     if (root.enableVideo) {
-      var videoIdx = getFirstVideoIndex();
+      let videoIdx = getFirstVideoIndex();
       if (videoIdx !== -1) {
         root.currentIndex = videoIdx;
       }
@@ -83,7 +83,8 @@ Item {
       anchors.fill: parent
       source: root.currentAsset
       loops: MediaPlayer.Infinite
-      flushMode: VideoOutput.LastFrame
+      // Qt5-only: Qt6's Video.qml dropped flushMode (now endOfStreamPolicy).
+      flushMode: VideoOutput.LastFrame // qmllint disable missing-property unqualified
       autoPlay: true
       muted: true
       onErrorChanged: {
